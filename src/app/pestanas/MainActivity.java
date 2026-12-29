@@ -11,6 +11,7 @@ import android.widget.*;
 import java.io.*;
 
 public class MainActivity extends Activity {
+    private String tx(int id, Object... datos) { return T.s(this, id, datos); }
     @Override protected void onResume() { super.onResume(); pintar(); }
     // Al cerrar la barra de ajustes rápidos, los interruptores pueden haber cambiado.
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) pintar(); }
@@ -26,7 +27,7 @@ public class MainActivity extends Activity {
     private void abrir(Intent i) {
         try { startActivity(i); }
         catch (ActivityNotFoundException | SecurityException e) {
-            Toast.makeText(this, "Este teléfono no tiene esa pantalla de ajustes", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, tx(R.string.sin_pantalla), Toast.LENGTH_LONG).show();
         }
     }
     private View.OnClickListener ir(final Intent i) {
@@ -39,78 +40,95 @@ public class MainActivity extends Activity {
         LinearLayout t = Ui.tarjeta(pag);
         if (!servicioActivo()) {
             t.setBackground(Ui.fondo(this, 0xFF16324A, 22));
-            Ui.alTocar(Ui.fila(t, "1. Activar el servicio",
-                "Toca aquí, entra en Apps descargadas y activa Pestañas"), ir(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-            Ui.alTocar(Ui.fila(t, "¿Sale «Ajuste restringido»?",
-                "Toca aquí, abre el menú ⋮ y elige Permitir ajustes restringidos. Luego repite el paso 1"), ir(ficha));
+            Ui.alTocar(Ui.fila(t, tx(R.string.paso1),
+                tx(R.string.paso1_d)), ir(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+            Ui.alTocar(Ui.fila(t, tx(R.string.restringido),
+                tx(R.string.restringido_d)), ir(ficha));
         } else {
-            Ui.interruptor(Ui.fila(t, "Pestañas activadas", null), "activo", true, "Pestañas activadas");
+            Ui.interruptor(Ui.fila(t, tx(R.string.activadas), null), "activo", true, tx(R.string.activadas));
         }
         t = Ui.tarjeta(pag);
-        Ui.interruptor(Ui.fila(t, "Ocultar colores", "Las pestañas siguen funcionando, pero no se ven"), "invisible", false, "Ocultar colores");
-        Ui.interruptor(Ui.fila(t, "Ocultar al escribir", "Quita las pestañas mientras el teclado está abierto"), "teclado", true, "Ocultar al escribir");
-        Ui.interruptor(Ui.fila(t, "Animación al tocar", "Una onda de color sigue tu dedo y muestra qué se activa"), "animacion", true, "Animación al tocar");
-        Ui.alTocar(Ui.fila(t, "Mostrar dónde están", "Ilumina todas las pestañas por un momento"), new View.OnClickListener() {
+        Ui.interruptor(Ui.fila(t, tx(R.string.ocultar_colores), tx(R.string.ocultar_colores_d)), "invisible", false, tx(R.string.ocultar_colores));
+        Ui.interruptor(Ui.fila(t, tx(R.string.ocultar_escribir), tx(R.string.ocultar_escribir_d)), "teclado", true, tx(R.string.ocultar_escribir));
+        Ui.interruptor(Ui.fila(t, tx(R.string.animacion), tx(R.string.animacion_d)), "animacion", true, tx(R.string.animacion));
+        Ui.alTocar(Ui.fila(t, tx(R.string.donde), tx(R.string.donde_d)), new View.OnClickListener() {
             public void onClick(View v) {
                 if (PestanasService.actual != null) PestanasService.actual.ubicar();
-                else Toast.makeText(MainActivity.this, "Primero activa el servicio", Toast.LENGTH_SHORT).show();
+                else Toast.makeText(MainActivity.this, tx(R.string.primero_activa), Toast.LENGTH_SHORT).show();
             }
         });
-        Ui.alTocar(Ui.fila(t, "Mover pestañas con el dedo", "Arrástralas arriba o abajo y toca Listo"), new View.OnClickListener() {
+        Ui.alTocar(Ui.fila(t, tx(R.string.a_mover), tx(R.string.mover_d)), new View.OnClickListener() {
             public void onClick(View v) {
                 if (PestanasService.actual != null) PestanasService.actual.mover(true);
-                else Toast.makeText(MainActivity.this, "Primero activa el servicio", Toast.LENGTH_SHORT).show();
+                else Toast.makeText(MainActivity.this, tx(R.string.primero_activa), Toast.LENGTH_SHORT).show();
             }
         });
         for (int par = 0; par < 3; par++) {
             t = Ui.tarjeta(pag);
             for (int k = 0; k < 2; k++) {
                 final int i = par * 2 + k;
-                LinearLayout f = Ui.fila(t, Config.titulo(i), Config.resumen(this, i));
+                LinearLayout f = Ui.fila(t, Config.titulo(this, i), Config.resumen(this, i));
                 View punto = new View(this);
                 punto.setBackground(Ui.fondo(this, Config.color(this, i), 12));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24));
                 lp.leftMargin = Ui.dp(this, 10);
                 f.addView(punto, lp);
-                Ui.interruptor(f, i + "_on", true, Config.titulo(i) + " " + (par + 1));
+                Ui.interruptor(f, i + "_on", true, Config.titulo(this, i) + " " + (par + 1));
                 Ui.alTocar(f, ir(new Intent(this, ControladorActivity.class).putExtra("i", i)));
             }
         }
         t = Ui.tarjeta(pag);
-        Ui.alTocar(Ui.fila(t, "Apps del iniciador rápido", cuantas("lanzador")),
+        Ui.alTocar(Ui.fila(t, tx(R.string.apps_iniciador), cuantas("lanzador")),
             ir(new Intent(this, AppsActivity.class).putExtra("clave", "lanzador")));
         int propias = Config.apps(this, "apps_propias").size();
-        Ui.alTocar(Ui.fila(t, "Acciones por app", propias == 0 ? "Gestos distintos en la app que elijas" : propias == 1 ? "1 app" : propias + " apps"),
+        Ui.alTocar(Ui.fila(t, tx(R.string.por_app), propias == 0 ? tx(R.string.por_app_d) : propias == 1 ? tx(R.string.una_app) : tx(R.string.n_apps, propias)),
             ir(new Intent(this, PorAppActivity.class)));
-        Ui.alTocar(Ui.fila(t, "Excepciones: ocultar en estas apps", cuantas("excepciones")),
+        Ui.alTocar(Ui.fila(t, tx(R.string.excepciones), cuantas("excepciones")),
             ir(new Intent(this, AppsActivity.class).putExtra("clave", "excepciones")));
-        Ui.interruptor(Ui.fila(t, "Vibrar al deslizar", null), "vibrar", true, "Vibrar al deslizar");
-        Ui.interruptor(Ui.fila(t, "Mostrar nombre de la acción", null), "pista", true, "Mostrar nombre de la acción");
-        Ui.interruptor(Ui.fila(t, "Ocultar en horizontal", null), "horizontal", false, "Ocultar en horizontal");
-        Ui.deslizador(t, "Recorrido del gesto largo", "largo", 70, 220, Config.p(this).getInt("largo", 130), " dp");
-        Ui.deslizador(t, "Velocidad del ratón", "raton_vel", 10, 45, Config.p(this).getInt("raton_vel", 22), "");
+        String idioma = T.idioma(this);
+        int elegido = java.util.Arrays.asList(T.IDIOMAS).indexOf(idioma);
+        Ui.alTocar(Ui.fila(t, "Idioma / Language", elegido == 0 ? tx(R.string.automatico) : T.NOMBRES[elegido]), new View.OnClickListener() {
+            public void onClick(View v) { elegirIdioma(); }
+        });
+        Ui.interruptor(Ui.fila(t, tx(R.string.vibrar), null), "vibrar", true, tx(R.string.vibrar));
+        Ui.interruptor(Ui.fila(t, tx(R.string.mostrar_nombre), null), "pista", true, tx(R.string.mostrar_nombre));
+        Ui.interruptor(Ui.fila(t, tx(R.string.horizontal), null), "horizontal", false, tx(R.string.horizontal));
+        Ui.deslizador(t, tx(R.string.recorrido), "largo", 70, 220, Config.p(this).getInt("largo", 130), " dp");
+        Ui.deslizador(t, tx(R.string.vel_raton), "raton_vel", 10, 45, Config.p(this).getInt("raton_vel", 22), "");
 
         t = Ui.tarjeta(pag);
-        Ui.alTocar(Ui.fila(t, "Guardar copia de los ajustes", "Crea un archivo que puedes enviar a otro teléfono"), new View.OnClickListener() {
+        Ui.alTocar(Ui.fila(t, tx(R.string.copia), tx(R.string.copia_d)), new View.OnClickListener() {
             public void onClick(View v) { pedir(Intent.ACTION_CREATE_DOCUMENT, 1); }
         });
-        Ui.alTocar(Ui.fila(t, "Restaurar una copia", "Reemplaza los ajustes de este teléfono"), new View.OnClickListener() {
+        Ui.alTocar(Ui.fila(t, tx(R.string.restaurar_t), tx(R.string.restaurar_d)), new View.OnClickListener() {
             public void onClick(View v) { pedir(Intent.ACTION_OPEN_DOCUMENT, 2); }
         });
 
         t = Ui.tarjeta(pag);
-        Ui.fila(t, "Ajustes para Redmi", "Sin esto, el sistema puede cerrar las pestañas");
-        Ui.alTocar(Ui.fila(t, "Permisos y batería",
-            "Activa Inicio automático, pon la batería Sin restricciones y, en Otros permisos, permite abrir ventanas en segundo plano"), ir(ficha));
-        Ui.alTocar(Ui.fila(t, "Permiso para cambiar el brillo", "Solo para Herramientas rápidas"),
+        Ui.fila(t, tx(R.string.redmi), tx(R.string.redmi_d));
+        Ui.alTocar(Ui.fila(t, tx(R.string.permisos),
+            tx(R.string.permisos_d)), ir(ficha));
+        Ui.alTocar(Ui.fila(t, tx(R.string.permiso_brillo), tx(R.string.permiso_brillo_d)),
             ir(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName()))));
+    }
+    private void elegirIdioma() {
+        String[] op = T.NOMBRES.clone();
+        op[0] = tx(R.string.automatico);
+        new AlertDialog.Builder(this).setTitle("Idioma / Language").setSingleChoiceItems(op,
+            java.util.Arrays.asList(T.IDIOMAS).indexOf(T.idioma(this)), new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int k) {
+                    d.dismiss();
+                    Config.p(MainActivity.this).edit().putString("idioma", T.IDIOMAS[k]).apply();
+                    pintar();
+                }
+            }).setNegativeButton(tx(R.string.cancelar), null).show();
     }
     private void pedir(String accion, int codigo) {
         Intent i = new Intent(accion).addCategory(Intent.CATEGORY_OPENABLE);
         if (codigo == 1) i.setType("application/json").putExtra(Intent.EXTRA_TITLE, "pestanas-ajustes.json");
         else i.setType("*/*"); // al enviarlo por mensajería puede cambiar de tipo
         try { startActivityForResult(i, codigo); }
-        catch (ActivityNotFoundException e) { aviso("Este teléfono no tiene explorador de archivos"); }
+        catch (ActivityNotFoundException e) { aviso(tx(R.string.sin_archivos)); }
     }
     private void aviso(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
 
@@ -121,13 +139,13 @@ public class MainActivity extends Activity {
             try (OutputStream o = getContentResolver().openOutputStream(u, "wt")) {
                 if (o == null) throw new IOException();
                 o.write(Copia.crear(this).getBytes("UTF-8"));
-                aviso("Copia guardada");
-            } catch (IOException | org.json.JSONException | SecurityException e) { aviso("No se pudo guardar la copia"); }
+                aviso(tx(R.string.copia_ok));
+            } catch (IOException | org.json.JSONException | SecurityException e) { aviso(tx(R.string.copia_mal)); }
             return;
         }
-        new AlertDialog.Builder(this).setTitle("¿Restaurar esta copia?")
-            .setMessage("Se reemplazarán los ajustes de este teléfono.")
-            .setNegativeButton("Cancelar", null).setPositiveButton("Restaurar", new DialogInterface.OnClickListener() {
+        new AlertDialog.Builder(this).setTitle(tx(R.string.restaurar_q))
+            .setMessage(tx(R.string.restaurar_m))
+            .setNegativeButton(tx(R.string.cancelar), null).setPositiveButton(tx(R.string.restaurar), new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface x, int k) { restaurar(u); }
             }).show();
     }
@@ -141,12 +159,12 @@ public class MainActivity extends Activity {
                 if (o.size() > 1 << 20) throw new IOException("demasiado grande");
             }
             Copia.restaurar(this, o.toString("UTF-8"));
-            aviso("Ajustes restaurados");
+            aviso(tx(R.string.restaurado));
             pintar();
-        } catch (IOException | org.json.JSONException | SecurityException e) { aviso("Ese archivo no es una copia de Pestañas"); }
+        } catch (IOException | org.json.JSONException | SecurityException e) { aviso(tx(R.string.no_copia)); }
     }
     private String cuantas(String clave) {
         int n = Config.apps(this, clave).size();
-        return n == 0 ? "Ninguna elegida" : n == 1 ? "1 app" : n + " apps";
+        return n == 0 ? tx(R.string.ninguna_elegida) : n == 1 ? tx(R.string.una_app) : tx(R.string.n_apps, n);
     }
 }

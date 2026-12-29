@@ -11,6 +11,7 @@ import java.util.*;
 
 /** Con "clave" marca varias apps; sin ella devuelve una sola. */
 public class AppsActivity extends Activity {
+    private String tx(int id, Object... datos) { return T.s(this, id, datos); }
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         final String clave = getIntent().getStringExtra("clave");
@@ -19,7 +20,7 @@ public class AppsActivity extends Activity {
         final PackageManager pm = getPackageManager();
 
         LinearLayout raiz = Ui.caja(this, true);
-        TextView t = Ui.texto(this, clave == null ? "Elige una app" : "Elige las apps", 26, Color.WHITE);
+        TextView t = Ui.texto(this, clave == null ? tx(R.string.elige_una) : tx(R.string.elige_varias), 26, Color.WHITE);
         t.setPadding(Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 14));
         raiz.addView(t);
         final ListView lista = new ListView(this);

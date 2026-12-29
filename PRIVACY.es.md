@@ -1,5 +1,7 @@
 # Privacidad
 
+[English](PRIVACY.md) · **Español**
+
 Pestañas no recopila ni envía datos. No tiene permiso de internet, anuncios ni estadísticas.
 
 ## Permisos

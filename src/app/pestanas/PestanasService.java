@@ -19,6 +19,7 @@ import android.widget.*;
 import java.util.*;
 
 public class PestanasService extends AccessibilityService implements SharedPreferences.OnSharedPreferenceChangeListener {
+    private String tx(int id, Object... datos) { return T.s(this, id, datos); }
     final Handler h = new Handler(Looper.getMainLooper());
     private WindowManager wm;
     private Paneles paneles;
@@ -275,12 +276,12 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
                 ? audio().getStreamVolume(AudioManager.STREAM_MUSIC) / (float) audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                 : (float) Math.sqrt(Math.min(255, Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128)) / 255f);
             if (Config.p(getContext()).getBoolean("vibrar", true)) vibrar();
-            texto((volumen ? "Volumen " : "Brillo ") + Math.round(inicio * 100) + " %");
+            texto(tx(volumen ? R.string.volumen : R.string.brillo) + " " + Math.round(inicio * 100) + " %");
         }
         private void ajustar(float y) {
             float f = Math.max(0, Math.min(1, inicio + (y0 - y) / Ui.dp(getContext(), 220)));
             int v = esVolumen ? Math.round(f * audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)) : Math.max(1, Math.round(f * f * 255));
-            texto((esVolumen ? "Volumen " : "Brillo ") + Math.round(f * 100) + " %");
+            texto(tx(esVolumen ? R.string.volumen : R.string.brillo) + " " + Math.round(f * 100) + " %");
             if (v == previo) return;
             previo = v;
             try {
@@ -289,7 +290,7 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
                     Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
                     Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, v);
                 }
-            } catch (SecurityException e) { aviso("El teléfono bloquea este cambio"); }
+            } catch (SecurityException e) { aviso(tx(R.string.bloquea)); }
         }
         private int yVentana;
         private void arrastrar(MotionEvent e) {
@@ -370,7 +371,7 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
         moviendo = si;
         construir();
         if (!si) { if (listo != null) { wm.removeViewImmediate(listo); listo = null; } ubicar(); return; }
-        listo = paneles.boton("Arrastra las pestañas arriba o abajo\n\nToca aquí cuando esté LISTO", new View.OnClickListener() {
+        listo = paneles.boton(tx(R.string.mover_listo), new View.OnClickListener() {
             public void onClick(View v) { h.post(new Runnable() { public void run() { mover(false); } }); }
         });
         WindowManager.LayoutParams p = ventana(Ui.dp(this, 270), -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
@@ -389,16 +390,16 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
     // ---------- acciones ----------
     void aviso(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 
-    void global(int a) { if (!performGlobalAction(a)) aviso("Tu teléfono no permite esta acción"); }
+    void global(int a) { if (!performGlobalAction(a)) aviso(tx(R.string.no_permite)); }
 
     void abrirApp(String pk) {
         Intent i = getPackageManager().getLaunchIntentForPackage(pk);
-        if (i == null) aviso("Esa app ya no está instalada");
+        if (i == null) aviso(tx(R.string.ya_no));
         else iniciar(i);
     }
     void iniciar(Intent i) {
         try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-        catch (ActivityNotFoundException | SecurityException e) { aviso("No se pudo abrir"); }
+        catch (ActivityNotFoundException | SecurityException e) { aviso(tx(R.string.no_abrir)); }
     }
 
     /** Estado de las acciones que se encienden y apagan. */
@@ -431,9 +432,9 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
             case "captura":
                 sinPestanas(new Runnable() { public void run() { global(GLOBAL_ACTION_TAKE_SCREENSHOT); } }); break;
             case "seleccion": recortar(); break;
-            case "tareas": if (usadas.isEmpty()) global(GLOBAL_ACTION_RECENTS); else paneles.apps("Apps recientes", usadas, false); break;
+            case "tareas": if (usadas.isEmpty()) global(GLOBAL_ACTION_RECENTS); else paneles.apps(tx(R.string.apps_recientes), usadas, false); break;
             case "anterior": anterior(); break;
-            case "lanzador": paneles.apps("Iniciador rápido", Config.apps(this, "lanzador"), true); break;
+            case "lanzador": paneles.apps(tx(R.string.a_lanzador), Config.apps(this, "lanzador"), true); break;
             case "herramientas": paneles.herramientas(); break;
             case "flotante": paneles.alternarFlotante(); break;
             case "linterna": linterna(); break;
@@ -454,7 +455,7 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
                 ? Settings.Panel.ACTION_INTERNET_CONNECTIVITY : Settings.ACTION_WIFI_SETTINGS)); break;
             case "colores":
                 Config.alternarColores(this);
-                aviso(Config.invisible(this) ? "Colores ocultos" : "Colores visibles"); break;
+                aviso(Config.invisible(this) ? tx(R.string.col_ocultos) : tx(R.string.col_visibles)); break;
             case "pausar":
                 pausado = true; visibilidad();
                 h.postDelayed(new Runnable() { public void run() { pausado = false; if (wm != null) visibilidad(); } }, 10000); break;
@@ -463,11 +464,11 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
             case "mover": mover(true); break;
             case "subir": recorrer(true); break;
             case "bajar": recorrer(false); break;
-            case "oscuro": filtrar(a, 0x90000000, "Pantalla extra oscura"); break;
-            case "calido": filtrar(a, 0x38FF8A00, "Filtro cálido"); break;
+            case "oscuro": filtrar(a, 0x90000000, tx(R.string.a_oscuro)); break;
+            case "calido": filtrar(a, 0x38FF8A00, tx(R.string.f_calido)); break;
             case "panel_vol": audio().adjustSuggestedStreamVolume(AudioManager.ADJUST_SAME, AudioManager.STREAM_MUSIC, AudioManager.FLAG_SHOW_UI); break;
             case "llamada":
-                if (Build.VERSION.SDK_INT < 31) aviso("Esta acción necesita Android 12 o superior");
+                if (Build.VERSION.SDK_INT < 31) aviso(tx(R.string.android12));
                 else global(GLOBAL_ACTION_KEYCODE_HEADSETHOOK);
                 break;
             case "nota": iniciar(new Intent(this, NotaActivity.class)); break;
@@ -481,7 +482,7 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
             case "bateria": iniciar(new Intent(Intent.ACTION_POWER_USAGE_SUMMARY)); break;
             case "ajustes": iniciar(new Intent(Settings.ACTION_SETTINGS)); break;
             case "info_app":
-                if (frente.isEmpty()) aviso("Abre primero una app");
+                if (frente.isEmpty()) aviso(tx(R.string.abre_primero));
                 else iniciar(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + frente)));
                 break;
             case "configurar": iniciar(new Intent(this, MainActivity.class)); break;
@@ -496,13 +497,13 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
         p.lineTo(sc.x / 2f, sc.y * (arriba ? .75f : .35f));
         GestureDescription.Builder b = new GestureDescription.Builder();
         for (int k = 0; k < (arriba ? 5 : 2); k++) b.addStroke(new GestureDescription.StrokeDescription(p, 50 + k * 220, 70));
-        if (!dispatchGesture(b.build(), null, null)) aviso("Tu teléfono no permite esta acción");
+        if (!dispatchGesture(b.build(), null, null)) aviso(tx(R.string.no_permite));
     }
     private void quitarFiltro() { if (filtro != null) { wm.removeViewImmediate(filtro); filtro = null; } }
     private void filtrar(String tipo, int color, String nombre) {
         boolean quitar = filtro != null && tipo.equals(tipoFiltro);
         quitarFiltro();
-        aviso(nombre + (quitar ? ": desactivado" : ": activado"));
+        aviso(tx(quitar ? R.string.x_desactivado : R.string.x_activado, nombre));
         if (quitar) return;
         tipoFiltro = tipo;
         filtro = new View(this);
@@ -513,12 +514,12 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
         try {
             boolean sonaba = audio().getRingerMode() == AudioManager.RINGER_MODE_NORMAL;
             audio().setRingerMode(sonaba ? AudioManager.RINGER_MODE_VIBRATE : AudioManager.RINGER_MODE_NORMAL);
-            aviso(sonaba ? "Modo vibración" : "Modo sonido");
-        } catch (SecurityException e) { aviso("El modo No molestar bloquea este cambio"); }
+            aviso(sonaba ? tx(R.string.modo_vib) : tx(R.string.modo_son));
+        } catch (SecurityException e) { aviso(tx(R.string.no_molestar)); }
     }
     private boolean puedeAjustar() {
         if (Settings.System.canWrite(this)) return true;
-        aviso("Permite a Pestañas modificar los ajustes");
+        aviso(tx(R.string.permite_mod));
         iniciar(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, android.net.Uri.parse("package:" + getPackageName())));
         return false;
     }
@@ -528,29 +529,29 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
         v = Math.max(5, Math.min(255, v));
         Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
         Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, v);
-        aviso("Brillo " + v * 100 / 255 + " %");
+        aviso(tx(R.string.brillo) + " " + v * 100 / 255 + " %");
     }
     private void girar() {
         if (!puedeAjustar()) return;
         int v = 1 - Settings.System.getInt(getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0);
         Settings.System.putInt(getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, v);
-        aviso(v == 1 ? "Giro automático activado" : "Giro automático desactivado");
+        aviso(v == 1 ? tx(R.string.giro_on) : tx(R.string.giro_off));
     }
     /** Una ventana de 1 píxel impide que la pantalla se apague sola. */
     private void mantenerDespierta() {
         if (despierta != null) {
             wm.removeViewImmediate(despierta); despierta = null;
-            aviso("La pantalla vuelve a apagarse sola");
+            aviso(tx(R.string.apaga_sola));
             return;
         }
         despierta = new View(this);
         wm.addView(despierta, ventana(1, 1, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
-        aviso("La pantalla se mantendrá encendida");
+        aviso(tx(R.string.encendida));
     }
     private void anterior() {
         for (String pk : usadas) if (!pk.equals(frente)) { abrirApp(pk); return; }
-        aviso("Todavía no hay una app anterior");
+        aviso(tx(R.string.sin_anterior));
     }
     private void asistente() {
         Intent i = new Intent(Intent.ACTION_VOICE_COMMAND).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -574,12 +575,12 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
     }
     void linterna() {
         if (idFlash == null) buscarFlash();
-        if (idFlash == null) { aviso("No encuentro la linterna"); return; }
+        if (idFlash == null) { aviso(tx(R.string.sin_linterna)); return; }
         try { camara.setTorchMode(idFlash, !linternaOn); }
-        catch (CameraAccessException | IllegalArgumentException e) { aviso("Otra app está usando la cámara"); }
+        catch (CameraAccessException | IllegalArgumentException e) { aviso(tx(R.string.camara_uso)); }
     }
     private void recortar() {
-        if (Build.VERSION.SDK_INT < 30) { aviso("El recorte necesita Android 11 o superior"); return; }
+        if (Build.VERSION.SDK_INT < 30) { aviso(tx(R.string.android11)); return; }
         sinPestanas(new Runnable() { public void run() {
             takeScreenshot(Display.DEFAULT_DISPLAY, getMainExecutor(), new TakeScreenshotCallback() {
                 @Override public void onSuccess(ScreenshotResult r) {
@@ -589,9 +590,9 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
                         if (hw != null) b = hw.copy(Bitmap.Config.ARGB_8888, false);
                     } catch (IllegalArgumentException e) { b = null; }
                     r.getHardwareBuffer().close();
-                    if (b == null || wm == null) aviso("No se pudo capturar"); else paneles.recorte(b);
+                    if (b == null || wm == null) aviso(tx(R.string.no_capturar)); else paneles.recorte(b);
                 }
-                @Override public void onFailure(int codigo) { aviso("No se pudo capturar esta pantalla"); }
+                @Override public void onFailure(int codigo) { aviso(tx(R.string.no_capturar_p)); }
             });
         }});
     }

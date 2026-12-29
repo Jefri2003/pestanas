@@ -5,9 +5,7 @@ final class Gesto {
     static final int NINGUNO = -1, RECTO = 0, ARRIBA = 1, ABAJO = 2;
     /** Las ranuras 3, 4 y 5 son las mismas direcciones con recorrido largo. */
     static final int LARGO = 3;
-    static final String[] NOMBRES = {
-        "Recto", "Diagonal hacia arriba", "Diagonal hacia abajo",
-        "Recto largo", "Diagonal arriba largo", "Diagonal abajo largo", "Mantener pulsado", "Tocar dos veces"};
+    // Los nombres están en los textos como g_ + ranura.
     static final int PULSADO = 6, DOBLE = 7, RANURAS = 8;
 
     /** hacia = avance hacia el centro de la pantalla; dy positivo = hacia abajo. */

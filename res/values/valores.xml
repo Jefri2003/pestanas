@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Pestañas</string>
-    <string name="descripcion_servicio">Muestra pestañas en los bordes de la pantalla y ejecuta la acción que elegiste al deslizar: atrás, recientes, linterna, captura y más. Detecta qué app está abierta para las excepciones y el cambio de tareas. Para ocultarse al escribir comprueba si el teclado está abierto; Android solo lo permite junto con el permiso de ver el contenido de la pantalla, que la app no usa para leer textos. No tiene acceso a internet.</string>
+    <string name="app_name" translatable="false">Pestañas</string>
     <color name="fondo_icono">#16324A</color>
     <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>

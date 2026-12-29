@@ -256,7 +256,7 @@ public class PruebaTest {
         ventanas().get(0).dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 5, 50, 0)); assertEquals(View.GONE, capa().getVisibility());
     }
     @Test public void disenos() throws Exception {
-        float d = s.getResources().getDisplayMetrics().density; int n = Estilo.NOMBRES.length;
+        float d = s.getResources().getDisplayMetrics().density; int n = Estilo.TOTAL;
         Bitmap b = Bitmap.createBitmap((int) (n * 90 * d), (int) (150 * d), Bitmap.Config.ARGB_8888); Canvas c = new Canvas(b); c.drawColor(0xFF20242A);
         Set<Integer> distintos = new HashSet<>();
         for (int k = 0; k < n; k++) {
@@ -265,7 +265,7 @@ public class PruebaTest {
             for (int l = 0; l < 2; l++) { // la derecha es el reflejo de la izquierda y ninguna queda vacía
                 View v = ventanas().get(l); Bitmap m = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888); v.draw(new Canvas(m));
                 int llenos = 0; for (int y = 0; y < m.getHeight(); y += 2) for (int x = 0; x < m.getWidth(); x += 2) if (Color.alpha(m.getPixel(x, y)) > 40) llenos++;
-                assertTrue(Estilo.NOMBRES[k] + " " + llenos, llenos > m.getWidth() * m.getHeight() / 4 / 12);
+                assertTrue("diseño " + k + " " + llenos, llenos > m.getWidth() * m.getHeight() / 4 / 12);
                 px[l] = new int[]{llenos}; c.drawBitmap(m, (k * 90 + 8 + l * 46) * d, 15 * d, null);
                 if (l == 0) { int[] t = new int[m.getWidth() * m.getHeight()]; m.getPixels(t, 0, m.getWidth(), 0, 0, m.getWidth(), m.getHeight()); distintos.add(Arrays.hashCode(t)); }
             }
@@ -297,6 +297,34 @@ public class PruebaTest {
         busca(p, "Nota").performClick(); espera(300); assertNull(hojaAbierta());
         for (int c : app.pestanas.Config.COLORES) { int t = Ui.encima(c); double l1 = Color.luminance(c) + .05, l2 = Color.luminance(t) + .05; assertTrue(Integer.toHexString(c), Math.max(l1, l2) / Math.min(l1, l2) >= 3); }
     }
+    @Test public void idiomas() throws Exception {
+        List<Integer> ids = new ArrayList<>(); List<String> nombres = new ArrayList<>();
+        for (java.lang.reflect.Field f : R.string.class.getFields()) if (!f.getName().equals("app_name")) { ids.add(f.getInt(null)); nombres.add(f.getName()); }
+        assertTrue(ids.size() > 230);
+        android.text.TextPaint tp = new android.text.TextPaint(); float d = s.getResources().getDisplayMetrics().density; tp.setTextSize(12 * d);
+        StringBuilder largos = new StringBuilder(); Set<String> inicios = new HashSet<>();
+        for (String l : T.IDIOMAS) {
+            app.pestanas.Config.p(s).edit().putString("idioma", l).commit();
+            for (int k = 0; k < ids.size(); k++) {
+                String t = T.s(s, ids.get(k)); assertFalse(nombres.get(k), t.trim().isEmpty());
+                for (String m : new String[]{"%1$s", "%1$d"}) assertEquals(l + nombres.get(k), s.getString(ids.get(k)).contains(m), t.contains(m));
+                if (nombres.get(k).startsWith("f_") && tp.measureText(t) > 76 * d) largos.append(l).append(' ').append(t).append(" | ");
+            }
+            for (String[] a : app.pestanas.Config.ACCIONES) assertFalse(app.pestanas.Config.nombre(s, a[0]).isEmpty());
+            for (String c : app.pestanas.Config.CATEGORIAS) assertFalse(T.de(s, c).isEmpty());
+            for (int g = 0; g < Gesto.RANURAS; g++) T.de(s, "g_" + g);
+            for (int e = 0; e < Estilo.TOTAL; e++) T.de(s, "e_" + e);
+            inicios.add(T.s(s, R.string.b_inicio));
+        }
+        assertEquals("no caben", "", largos.toString()); assertEquals(4, inicios.size());
+        app.pestanas.Config.p(s).edit().putString("idioma", "en").commit(); espera(300);
+        larga(((ViewGroup) Robolectric.buildActivity(MainActivity.class).setup().get().findViewById(android.R.id.content)).getChildAt(0), "en_principal");
+        larga(((ViewGroup) Robolectric.buildActivity(ControladorActivity.class, new Intent().putExtra("i", 5)).setup().get().findViewById(android.R.id.content)).getChildAt(0), "en_gestos");
+        s.ejecutar("herramientas"); espera(500); View h = null; for (View v : ventanas()) if (busca(v, "Pestañas settings") != null) h = v;
+        assertNotNull(h); assertNotNull(busca(h, "Extra dim, off")); guarda(h, "en_herramientas");
+        app.pestanas.Config.p(s).edit().putString("idioma", "xx").commit(); assertEquals("Inicio", T.s(s, R.string.b_inicio)); // desconocido: el del teléfono
+    }
+    @Test @org.robolectric.annotation.Config(qualifiers = "de") public void idiomaDeRespaldo() { assertEquals("Home", T.s(s, R.string.b_inicio)); }
     @Test public void recorte() throws Exception {
         Bitmap b = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888); b.eraseColor(0xFF2255AA);
         Paneles.Recorte r = new Paneles.Recorte(s, b); r.layout(0, 0, 1080, 2400); assertNull(r.recortar());

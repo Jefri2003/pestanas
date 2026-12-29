@@ -7,6 +7,7 @@ import android.widget.*;
 
 /** Panel táctil pequeño que mueve una flecha y toca donde ella apunta. */
 final class Raton {
+    private String tx(int id, Object... datos) { return T.s(s, id, datos); }
     private final PestanasService s;
     private final WindowManager wm;
     private View flecha;
@@ -40,10 +41,10 @@ final class Raton {
         panel.setBackground(Ui.panel(s, 28));
         panel.setPadding(Ui.dp(s, 6), Ui.dp(s, 4), Ui.dp(s, 6), Ui.dp(s, 6));
         LinearLayout arriba = Ui.caja(s, false);
-        TextView asa = Ui.texto(s, "≡  Ratón", 15, Color.WHITE);
+        TextView asa = Ui.texto(s, "≡  " + tx(R.string.f_raton), 15, Color.WHITE);
         asa.setGravity(Gravity.CENTER_VERTICAL);
         asa.setPadding(Ui.dp(s, 12), 0, 0, 0);
-        asa.setContentDescription("Arrastrar para mover el panel del ratón");
+        asa.setContentDescription(tx(R.string.raton_mover));
         asa.setOnTouchListener(new View.OnTouchListener() {
             float x0, y0; int px, py;
             public boolean onTouch(View v, MotionEvent e) {
@@ -58,15 +59,15 @@ final class Raton {
             }
         });
         arriba.addView(asa, new LinearLayout.LayoutParams(0, Ui.dp(s, 44), 1));
-        arriba.addView(boton(R.drawable.i_cerrar, "Cerrar ratón", new Runnable() { public void run() { cerrar(); } }),
+        arriba.addView(boton(R.drawable.i_cerrar, tx(R.string.raton_cerrar), new Runnable() { public void run() { cerrar(); } }),
             new LinearLayout.LayoutParams(Ui.dp(s, 52), Ui.dp(s, 44)));
         panel.addView(arriba);
         panel.addView(new Zona(), new LinearLayout.LayoutParams(Ui.dp(s, 196), Ui.dp(s, 150)));
         LinearLayout abajo = Ui.caja(s, false);
         View[] bs = {
-            boton(R.drawable.i_atras, "Atrás", new Runnable() { public void run() { s.ejecutar("atras"); } }),
-            boton(R.drawable.i_subir, "Subir", new Runnable() { public void run() { recorrer(true); } }),
-            boton(R.drawable.i_bajar, "Bajar", new Runnable() { public void run() { recorrer(false); } })};
+            boton(R.drawable.i_atras, tx(R.string.b_atras), new Runnable() { public void run() { s.ejecutar("atras"); } }),
+            boton(R.drawable.i_subir, tx(R.string.subir), new Runnable() { public void run() { recorrer(true); } }),
+            boton(R.drawable.i_bajar, tx(R.string.bajar), new Runnable() { public void run() { recorrer(false); } })};
         for (View b : bs) abajo.addView(b, new LinearLayout.LayoutParams(0, Ui.dp(s, 48), 1));
         panel.addView(abajo, new LinearLayout.LayoutParams(Ui.dp(s, 196), -2));
 
@@ -110,7 +111,7 @@ final class Raton {
         s.h.postDelayed(new Runnable() { public void run() {
             GestureDescription g = new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(p, 0, duracion)).build();
-            if (!s.dispatchGesture(g, null, null)) s.aviso("Tu teléfono no permite esta acción");
+            if (!s.dispatchGesture(g, null, null)) s.aviso(tx(R.string.no_permite));
         } }, 60);
         s.h.postDelayed(new Runnable() { public void run() { dejarPasar(false); } }, duracion + 220);
     }
@@ -135,7 +136,7 @@ final class Raton {
             android.graphics.drawable.GradientDrawable g = Ui.fondo(s, 0xFF0E1012, 20);
             g.setStroke(Ui.dp(s, 2), s.colorActual);
             setBackground(g);
-            setContentDescription("Panel táctil del ratón");
+            setContentDescription(tx(R.string.raton_panel));
         }
         @Override public boolean onTouchEvent(MotionEvent e) {
             float rx = e.getRawX(), ry = e.getRawY();

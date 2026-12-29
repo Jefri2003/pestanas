@@ -6,7 +6,8 @@ import android.view.View;
 
 /** Los dibujos posibles de una pestaña. La zona táctil es siempre el rectángulo completo. */
 final class Estilo {
-    static final String[] NOMBRES = {"Onda", "Píldora", "Media luna", "Neón", "Puntos", "Cristal", "Flecha", "Clásica"};
+    /** Los nombres están en los textos como e_ + número. */
+    static final int TOTAL = 8;
     private static final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Path f = new Path();
 

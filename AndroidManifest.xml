@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.pestanas"
-    android:versionCode="8" android:versionName="1.7">
+    android:versionCode="9" android:versionName="1.8">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
@@ -35,7 +35,7 @@
         <activity android:name=".NotaActivity" android:exported="false" android:theme="@style/Nota"
             android:taskAffinity="app.pestanas.nota" android:excludeFromRecents="true" android:launchMode="singleTask"
             android:windowSoftInputMode="stateVisible|adjustResize"/>
-        <service android:name=".ColoresTile" android:exported="true" android:label="Ocultar colores"
+        <service android:name=".ColoresTile" android:exported="true" android:label="@string/ocultar_colores"
             android:icon="@drawable/ic_mosaico" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
         </service>

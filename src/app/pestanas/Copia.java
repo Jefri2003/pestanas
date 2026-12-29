@@ -36,8 +36,9 @@ final class Copia {
             else if (k.matches("[0-5]_alto")) ed.putInt(k, rango(o, k, 50, 300));
             else if (k.matches("[0-5]_ancho")) ed.putInt(k, rango(o, k, 8, 40));
             else if (k.matches("[0-5]_op")) ed.putInt(k, rango(o, k, 0, 100));
-            else if (k.matches("[0-5]_estilo")) ed.putInt(k, rango(o, k, 0, Estilo.NOMBRES.length - 1));
+            else if (k.matches("[0-5]_estilo")) ed.putInt(k, rango(o, k, 0, Estilo.TOTAL - 1));
             else if (k.equals("largo")) ed.putInt(k, rango(o, k, 70, 220));
+            else if (k.equals("idioma")) ed.putString(k, o.getString(k)); // T descarta los que no conoce
             else if (k.equals("raton_vel")) ed.putInt(k, rango(o, k, 10, 45));
             else if (k.matches("[0-5]_color")) ed.putInt(k, o.getInt(k) | 0xFF000000);
             else if (k.matches("[0-5]_a[0-7](@[A-Za-z0-9_.]+)?")) ed.putString(k, accion(o.getString(k)));
