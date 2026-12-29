@@ -21,7 +21,7 @@ final class Animacion extends View {
     private String etiqueta;
     private Animator anPulso, anSalida;
     private final List<RectF> zonas = new ArrayList<>();
-    private final List<Integer> colores = new ArrayList<>();
+    private final List<Integer> colores = new ArrayList<>(), estilos = new ArrayList<>();
     private float faro = -1;
 
     Animacion(Context c) {
@@ -76,11 +76,12 @@ final class Animacion extends View {
         });
     }
     /** Ilumina todas las pestañas tres veces. */
-    void ubicar(List<RectF> zonas, List<Integer> colores) {
+    void ubicar(List<RectF> zonas, List<Integer> colores, List<Integer> estilos) {
         parar();
         siguiendo = false; salida = 1;
         this.zonas.clear(); this.zonas.addAll(zonas);
         this.colores.clear(); this.colores.addAll(colores);
+        this.estilos.clear(); this.estilos.addAll(estilos);
         setVisibility(VISIBLE);
         ValueAnimator a = ValueAnimator.ofFloat(0, 3).setDuration(2400);
         a.setInterpolator(new android.view.animation.LinearInterpolator());
@@ -155,13 +156,11 @@ final class Animacion extends View {
         float f = faro % 1, brillo = (float) Math.sin(Math.PI * f);
         for (int k = 0; k < zonas.size(); k++) {
             RectF z = zonas.get(k);
-            float r = 10 * d, e = 34 * d * f;
+            float e = 34 * d * f;
             p.setStyle(Paint.Style.FILL); p.setColor(alfa(colores.get(k), .35f * brillo));
-            c.drawRoundRect(z.left - e, z.top - e / 2, z.right + e, z.bottom + e / 2, r + e / 2, r + e / 2, p);
-            p.setColor(alfa(colores.get(k), .35f + .65f * brillo));
-            c.drawRoundRect(z, r, r, p);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.5f * d); p.setColor(alfa(Color.WHITE, brillo));
-            c.drawRoundRect(z, r, r, p);
+            float cx = z.centerX(), rx = z.width() + e; // halo ovalado que crece desde el borde
+            c.drawOval(cx - rx, z.top - e / 2, cx + rx, z.bottom + e / 2, p);
+            Estilo.dibujar(c, estilos.get(k), z, z.left > origen[0] + getWidth() / 2f, colores.get(k), Math.round(255 * (.5f + .5f * brillo)), d);
         }
     }
 }

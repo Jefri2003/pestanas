@@ -191,14 +191,15 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
     /** Señala las pestañas visibles, aunque sus colores estén ocultos. */
     void ubicar() {
         List<RectF> zonas = new ArrayList<>();
-        List<Integer> colores = new ArrayList<>();
+        List<Integer> colores = new ArrayList<>(), estilos = new ArrayList<>();
         for (View v : pestanas) {
             if (v.getVisibility() != View.VISIBLE) continue;
             WindowManager.LayoutParams p = (WindowManager.LayoutParams) v.getLayoutParams();
             zonas.add(new RectF(p.x, p.y, p.x + p.width, p.y + p.height));
             colores.add(Config.color(this, ((Pestana) v).i));
+            estilos.add(Config.estilo(this, ((Pestana) v).i));
         }
-        if (!zonas.isEmpty()) anim.ubicar(zonas, colores);
+        if (!zonas.isEmpty()) anim.ubicar(zonas, colores, estilos);
     }
     private boolean animar() { return Config.p(this).getBoolean("animacion", true); }
     void pestanasTocables(boolean si) {
@@ -231,7 +232,6 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
 
     private final class Pestana extends View {
         private final int i;
-        private final Paint pincel = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float x0, y0;
         private long toque = -1000;
         private int ultima = Gesto.NINGUNO;
@@ -245,20 +245,18 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
             anim.soltar(true);
             ejecutar(a);
         } };
-        private final int op;
+        private final int op, color, estilo;
 
         Pestana(int i) {
             super(PestanasService.this);
             this.i = i;
             op = moviendo ? 255 : Config.invisible(getContext()) ? 0 : Config.opacidad(getContext(), i) * 255 / 100;
-            pincel.setColor(Config.color(getContext(), i));
+            color = Config.color(getContext(), i);
+            estilo = Config.estilo(getContext(), i);
         }
         @Override protected void onDraw(Canvas c) {
-            pincel.setAlpha(pulsada && op > 0 ? Math.min(255, op + 70) : op);
-            float r = Math.min(getWidth(), Ui.dp(getContext(), 10));
-            // El lado pegado al borde queda recto.
-            if (i % 2 == 0) c.drawRoundRect(-r, 0, getWidth(), getHeight(), r, r, pincel);
-            else c.drawRoundRect(0, 0, getWidth() + r, getHeight(), r, r, pincel);
+            int a = pulsada && op > 0 ? Math.min(255, op + 70) : op;
+            Estilo.dibujar(c, estilo, new RectF(0, 0, getWidth(), getHeight()), i % 2 == 1, color, a, getResources().getDisplayMetrics().density);
         }
         @Override protected void onLayout(boolean ch, int l, int t, int r, int b) {
             if (Build.VERSION.SDK_INT >= 29)

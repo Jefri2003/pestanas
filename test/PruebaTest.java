@@ -255,6 +255,27 @@ public class PruebaTest {
         app.pestanas.Config.p(s).edit().putBoolean("animacion", false).commit(); espera(200);
         ventanas().get(0).dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 5, 50, 0)); assertEquals(View.GONE, capa().getVisibility());
     }
+    @Test public void disenos() throws Exception {
+        float d = s.getResources().getDisplayMetrics().density; int n = Estilo.NOMBRES.length;
+        Bitmap b = Bitmap.createBitmap((int) (n * 90 * d), (int) (150 * d), Bitmap.Config.ARGB_8888); Canvas c = new Canvas(b); c.drawColor(0xFF20242A);
+        Set<Integer> distintos = new HashSet<>();
+        for (int k = 0; k < n; k++) {
+            app.pestanas.Config.p(s).edit().putInt("0_estilo", k).putInt("1_estilo", k).commit(); espera(200);
+            int[][] px = new int[2][];
+            for (int l = 0; l < 2; l++) { // la derecha es el reflejo de la izquierda y ninguna queda vacía
+                View v = ventanas().get(l); Bitmap m = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888); v.draw(new Canvas(m));
+                int llenos = 0; for (int y = 0; y < m.getHeight(); y += 2) for (int x = 0; x < m.getWidth(); x += 2) if (Color.alpha(m.getPixel(x, y)) > 40) llenos++;
+                assertTrue(Estilo.NOMBRES[k] + " " + llenos, llenos > m.getWidth() * m.getHeight() / 4 / 12);
+                px[l] = new int[]{llenos}; c.drawBitmap(m, (k * 90 + 8 + l * 46) * d, 15 * d, null);
+                if (l == 0) { int[] t = new int[m.getWidth() * m.getHeight()]; m.getPixels(t, 0, m.getWidth(), 0, 0, m.getWidth(), m.getHeight()); distintos.add(Arrays.hashCode(t)); }
+            }
+            assertEquals(px[0][0], px[1][0], px[0][0] * .1 + 5); desliza(0, 60, 0); assertEquals(k + 1, hechas().size());
+        }
+        assertEquals(n, distintos.size());
+        try (OutputStream o = new FileOutputStream(new File(carpeta(), "disenos.png"))) { b.compress(Bitmap.CompressFormat.PNG, 90, o); }
+        app.pestanas.Config.p(s).edit().putInt("2_estilo", 3).commit(); String t = Copia.crear(s); app.pestanas.Config.p(s).edit().putInt("2_estilo", 99).commit();
+        assertEquals(0, app.pestanas.Config.estilo(s, 2)); Copia.restaurar(s, t); assertEquals(3, app.pestanas.Config.estilo(s, 2));
+    }
     @Test public void recorte() throws Exception {
         Bitmap b = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888); b.eraseColor(0xFF2255AA);
         Paneles.Recorte r = new Paneles.Recorte(s, b); r.layout(0, 0, 1080, 2400); assertNull(r.recortar());

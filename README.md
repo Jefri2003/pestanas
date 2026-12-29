@@ -9,9 +9,12 @@ Gestos desde los bordes de la pantalla para usar el teléfono con una sola mano.
 <img src="capturas/donde-estan.png" width="190" alt="Las seis pestañas iluminadas">
 </p>
 
+<img src="capturas/disenos.png" width="780" alt="Los ocho diseños de pestaña">
+
 ## Qué hace
 
 - Seis pestañas, tres por lado, con ocho gestos cada una: recto, diagonal arriba, diagonal abajo, sus versiones largas, mantener pulsado y doble toque.
+- Ocho diseños para las pestañas: onda, píldora, media luna, neón, puntos, cristal, flecha y clásica.
 - Más de 50 acciones: atrás, recientes, linterna, captura, recorte, pantalla dividida, música, notas, abrir una app o una página web, y más.
 - Volumen y brillo deslizando el dedo.
 - Ratón virtual para tocar lo que queda lejos.

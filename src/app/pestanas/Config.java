@@ -88,7 +88,11 @@ final class Config {
     static int posicion(Context c, int i) { return p(c).getInt(i + "_pos", POS[i / 2]); }
     static int alto(Context c, int i) { return p(c).getInt(i + "_alto", 120); }
     static int ancho(Context c, int i) { return p(c).getInt(i + "_ancho", 16); }
-    static int opacidad(Context c, int i) { return p(c).getInt(i + "_op", 45); }
+    static int opacidad(Context c, int i) { return p(c).getInt(i + "_op", 75); }
+    static int estilo(Context c, int i) {
+        int e = p(c).getInt(i + "_estilo", 0);
+        return e < 0 || e >= Estilo.NOMBRES.length ? 0 : e;
+    }
     static int color(Context c, int i) { return p(c).getInt(i + "_color", COLORES[i / 2]); }
     static String accion(Context c, int i, int ranura) { return p(c).getString(i + "_a" + ranura, inicial(i, ranura)); }
     static String claveApp(int i, int ranura, String pk) { return i + "_a" + ranura + "@" + pk; }

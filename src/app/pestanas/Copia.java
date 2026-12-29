@@ -16,7 +16,7 @@ final class Copia {
         for (int i = 0; i < Config.TOTAL; i++) {
             o.put(i + "_on", Config.encendida(c, i)); o.put(i + "_pos", Config.posicion(c, i));
             o.put(i + "_alto", Config.alto(c, i)); o.put(i + "_ancho", Config.ancho(c, i));
-            o.put(i + "_op", Config.opacidad(c, i)); o.put(i + "_color", Config.color(c, i));
+            o.put(i + "_op", Config.opacidad(c, i)); o.put(i + "_estilo", Config.estilo(c, i)); o.put(i + "_color", Config.color(c, i));
             for (int r = 0; r < Gesto.RANURAS; r++) o.put(i + "_a" + r, Config.accion(c, i, r));
         }
         return new JSONObject().put("pestanas", 1).put("ajustes", o).toString(1);
@@ -36,6 +36,7 @@ final class Copia {
             else if (k.matches("[0-5]_alto")) ed.putInt(k, rango(o, k, 50, 300));
             else if (k.matches("[0-5]_ancho")) ed.putInt(k, rango(o, k, 8, 40));
             else if (k.matches("[0-5]_op")) ed.putInt(k, rango(o, k, 0, 100));
+            else if (k.matches("[0-5]_estilo")) ed.putInt(k, rango(o, k, 0, Estilo.NOMBRES.length - 1));
             else if (k.equals("largo")) ed.putInt(k, rango(o, k, 70, 220));
             else if (k.equals("raton_vel")) ed.putInt(k, rango(o, k, 10, 45));
             else if (k.matches("[0-5]_color")) ed.putInt(k, o.getInt(k) | 0xFF000000);

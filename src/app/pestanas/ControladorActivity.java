@@ -8,7 +8,7 @@ import android.view.*;
 import android.widget.*;
 
 public class ControladorActivity extends Activity {
-    private int i, ranuraPedida;
+    private int i, ranuraPedida, xDisenos;
     private String app; // null = ajustes generales
 
     private String accion(int r) { return app == null ? Config.accion(this, i, r) : Config.accionEn(this, i, r, app); }
@@ -32,6 +32,7 @@ public class ControladorActivity extends Activity {
                 new View.OnClickListener() { public void onClick(View v) { elegir(ranura); } });
         }
         if (app != null) return; // posición y color son comunes a todas las apps
+        disenos(Ui.tarjeta(pag));
         t = Ui.tarjeta(pag);
         Ui.deslizador(t, "Posición vertical", i + "_pos", 5, 95, Config.posicion(this, i), " %");
         Ui.deslizador(t, "Altura", i + "_alto", 50, 300, Config.alto(this, i), " dp");
@@ -56,6 +57,49 @@ public class ControladorActivity extends Activity {
         t.addView(colores);
     }
 
+    private void disenos(LinearLayout t) {
+        TextView titulo = Ui.texto(this, "Diseño: " + Estilo.NOMBRES[Config.estilo(this, i)], 17, Color.WHITE);
+        titulo.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), 0, Ui.dp(this, 10));
+        t.addView(titulo);
+        final HorizontalScrollView h = new HorizontalScrollView(this);
+        h.setHorizontalScrollBarEnabled(false);
+        LinearLayout f = Ui.caja(this, false);
+        f.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
+        for (int n = 0; n < Estilo.NOMBRES.length; n++) {
+            final int estilo = n;
+            boolean elegido = n == Config.estilo(this, i);
+            LinearLayout celda = Ui.caja(this, true);
+            celda.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
+            View m = new Estilo.Muestra(this, n, i % 2 == 1, Config.color(this, i));
+            android.graphics.drawable.GradientDrawable g = Ui.fondo(this, 0xFF0B0C0E, 14);
+            g.setStroke(Ui.dp(this, elegido ? 3 : 1), elegido ? Color.WHITE : 0xFF44484E);
+            m.setBackground(g);
+            m.setClipToOutline(true);
+            celda.addView(m, new LinearLayout.LayoutParams(Ui.dp(this, 80), Ui.dp(this, 124)));
+            TextView nombre = Ui.texto(this, Estilo.NOMBRES[n], 13, elegido ? Color.WHITE : Ui.GRIS);
+            nombre.setGravity(Gravity.CENTER);
+            nombre.setPadding(0, Ui.dp(this, 6), 0, 0);
+            celda.addView(nombre, new LinearLayout.LayoutParams(-1, -2));
+            celda.setContentDescription("Diseño " + Estilo.NOMBRES[n] + (elegido ? ", elegido" : ""));
+            celda.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                xDisenos = h.getScrollX();
+                Config.p(ControladorActivity.this).edit().putInt(i + "_estilo", estilo).apply();
+                pintar();
+            } });
+            f.addView(celda);
+        }
+        h.addView(f);
+        t.addView(h);
+        h.post(new Runnable() { public void run() { h.scrollTo(xDisenos, 0); } });
+        Ui.alTocar(Ui.fila(t, "Usar este diseño en todas", "Cada pestaña conserva su color"), new View.OnClickListener() {
+            public void onClick(View v) {
+                SharedPreferences.Editor e = Config.p(ControladorActivity.this).edit();
+                for (int k = 0; k < Config.TOTAL; k++) e.putInt(k + "_estilo", Config.estilo(ControladorActivity.this, i));
+                e.apply();
+                Toast.makeText(ControladorActivity.this, "Diseño aplicado a las seis pestañas", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
     /** Primero la categoría, luego la acción. */
     private void elegir(final int ranura) {
         final java.util.List<String> ids = new java.util.ArrayList<>(), op = new java.util.ArrayList<>();
