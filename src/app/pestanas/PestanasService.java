@@ -25,6 +25,8 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
     private Raton raton;
     private Animacion anim;
     private boolean ladoDerecho = true;
+    /** Color de la última pestaña usada; los paneles lo toman como acento. */
+    int colorActual = Config.COLORES[0];
     private final List<View> pestanas = new ArrayList<>();
     private TextView pista;
     private String frente = "";
@@ -306,7 +308,7 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
             if (moviendo) { arrastrar(e); return true; }
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    ladoDerecho = i % 2 == 1;
+                    ladoDerecho = i % 2 == 1; colorActual = color;
                     x0 = e.getRawX(); y0 = e.getRawY(); ultima = Gesto.NINGUNO; pulsada = true; hecho = false; invalidate();
                     if (animar()) anim.empezar(i % 2 == 1, x0, y0, Config.color(getContext(), i));
                     h.postDelayed(mantener, 500); return true;
@@ -399,8 +401,21 @@ public class PestanasService extends AccessibilityService implements SharedPrefe
         catch (ActivityNotFoundException | SecurityException e) { aviso("No se pudo abrir"); }
     }
 
-    void ejecutar(String a) {
-        paneles.cerrar();
+    /** Estado de las acciones que se encienden y apagan. */
+    boolean encendido(String a) {
+        switch (a) {
+            case "linterna": return linternaOn;
+            case "girar": return Settings.System.getInt(getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0) == 1;
+            case "vibracion": return audio().getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
+            case "despierta": return despierta != null;
+            case "oscuro": case "calido": return filtro != null && tipoFiltro.equals(a);
+            case "colores": return Config.invisible(this);
+            default: return false;
+        }
+    }
+    void ejecutar(String a) { paneles.cerrar(); hacer(a); }
+    /** Igual que ejecutar, pero deja abierto el panel. */
+    void hacer(String a) {
         if (a.startsWith("app:")) { abrirApp(a.substring(4)); return; }
         if (a.startsWith("web:")) { iniciar(new Intent(Intent.ACTION_VIEW, Uri.parse(a.substring(4)))); return; }
         if (a.startsWith("tel:")) { iniciar(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", a.substring(4), null))); return; }

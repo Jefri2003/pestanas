@@ -84,7 +84,7 @@ public class PruebaTest {
         desliza(3, 60, 0); assertEquals(8, ventanas().size()); foto("lanzador");
         View panel = ventanas().get(7); // orden de pestañas intacto; Atrás cierra
         panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK)); assertEquals(7, ventanas().size());
-        desliza(3, 60, 60); foto("herramientas"); s.ejecutar("nada"); assertEquals(7, ventanas().size());
+        desliza(3, 60, 60); s.ejecutar("nada"); assertEquals(7, ventanas().size());
         abre("com.uno"); abre("com.dos"); desliza(4, 60, 0); foto("tareas"); assertEquals(8, ventanas().size());
         s.ejecutar("anterior");
         assertEquals("com.uno", shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity().getComponent().getPackageName());
@@ -275,6 +275,27 @@ public class PruebaTest {
         try (OutputStream o = new FileOutputStream(new File(carpeta(), "disenos.png"))) { b.compress(Bitmap.CompressFormat.PNG, 90, o); }
         app.pestanas.Config.p(s).edit().putInt("2_estilo", 3).commit(); String t = Copia.crear(s); app.pestanas.Config.p(s).edit().putInt("2_estilo", 99).commit();
         assertEquals(0, app.pestanas.Config.estilo(s, 2)); Copia.restaurar(s, t); assertEquals(3, app.pestanas.Config.estilo(s, 2));
+    }
+    View busca(View v, String texto) {
+        if (v.getContentDescription() != null && v.getContentDescription().toString().startsWith(texto)) return v;
+        if (v instanceof ViewGroup) for (int k = 0; k < ((ViewGroup) v).getChildCount(); k++) { View r = busca(((ViewGroup) v).getChildAt(k), texto); if (r != null) return r; }
+        return null;
+    }
+    View hojaAbierta() throws Exception { for (View v : ventanas()) if (busca(v, "Configurar Pesta") != null) return v; return null; }
+    @Test public void panelDeHerramientas() throws Exception {
+        android.media.AudioManager am = (android.media.AudioManager) s.getSystemService(Context.AUDIO_SERVICE); am.setStreamVolume(3, 6, 0);
+        desliza(3, 60, 60); View p = hojaAbierta(); assertNotNull(p); assertEquals(app.pestanas.Config.color(s, 3), s.colorActual);
+        for (String[] x : new String[][]{{"Extra oscura", "oscuro"}, {"No apagar", "despierta"}, {"Ocultar color", "colores"}, {"Vibraci", "vibracion"}, {"Giro", "girar"}}) {
+            boolean antes = s.encendido(x[1]); busca(p, x[0]).performClick(); espera(400);
+            assertEquals(x[0], !antes, s.encendido(x[1])); assertSame("sigue abierto", p, hojaAbierta());
+            assertEquals(!antes, busca(p, x[0]).isSelected()); assertTrue(busca(p, x[0]).getContentDescription().toString().endsWith(antes ? "desactivado" : ", activado"));
+        }
+        s.hacer("oscuro"); guarda(p, "herramientas"); // con varias encendidas
+        SeekBar b = (SeekBar) busca(p, "Brillo"); float y = b.getHeight() / 2f;
+        for (int a : new int[]{0, 2, 1}) { b.dispatchTouchEvent(MotionEvent.obtain(0, 20, a, b.getWidth() * (a == 0 ? .5f : 1f), y, 0)); espera(20); }
+        assertEquals(255, android.provider.Settings.System.getInt(s.getContentResolver(), "screen_brightness"));
+        busca(p, "Nota").performClick(); espera(300); assertNull(hojaAbierta());
+        for (int c : app.pestanas.Config.COLORES) { int t = Ui.encima(c); double l1 = Color.luminance(c) + .05, l2 = Color.luminance(t) + .05; assertTrue(Integer.toHexString(c), Math.max(l1, l2) / Math.min(l1, l2) >= 3); }
     }
     @Test public void recorte() throws Exception {
         Bitmap b = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888); b.eraseColor(0xFF2255AA);

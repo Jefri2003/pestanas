@@ -37,10 +37,10 @@ final class Raton {
         pp.y = Math.max(0, sc.y - alto - Ui.dp(s, 72));
 
         panel = Ui.caja(s, true);
-        panel.setBackground(Ui.fondo(s, 0xD01E2023, 24));
+        panel.setBackground(Ui.panel(s, 28));
         panel.setPadding(Ui.dp(s, 6), Ui.dp(s, 4), Ui.dp(s, 6), Ui.dp(s, 6));
         LinearLayout arriba = Ui.caja(s, false);
-        TextView asa = Ui.texto(s, "≡  Ratón", 15, Ui.GRIS);
+        TextView asa = Ui.texto(s, "≡  Ratón", 15, Color.WHITE);
         asa.setGravity(Gravity.CENTER_VERTICAL);
         asa.setPadding(Ui.dp(s, 12), 0, 0, 0);
         asa.setContentDescription("Arrastrar para mover el panel del ratón");
@@ -58,15 +58,15 @@ final class Raton {
             }
         });
         arriba.addView(asa, new LinearLayout.LayoutParams(0, Ui.dp(s, 44), 1));
-        arriba.addView(boton("✕", "Cerrar ratón", new Runnable() { public void run() { cerrar(); } }),
+        arriba.addView(boton(R.drawable.i_cerrar, "Cerrar ratón", new Runnable() { public void run() { cerrar(); } }),
             new LinearLayout.LayoutParams(Ui.dp(s, 52), Ui.dp(s, 44)));
         panel.addView(arriba);
         panel.addView(new Zona(), new LinearLayout.LayoutParams(Ui.dp(s, 196), Ui.dp(s, 150)));
         LinearLayout abajo = Ui.caja(s, false);
         View[] bs = {
-            boton("◀", "Atrás", new Runnable() { public void run() { s.ejecutar("atras"); } }),
-            boton("▲", "Subir", new Runnable() { public void run() { recorrer(true); } }),
-            boton("▼", "Bajar", new Runnable() { public void run() { recorrer(false); } })};
+            boton(R.drawable.i_atras, "Atrás", new Runnable() { public void run() { s.ejecutar("atras"); } }),
+            boton(R.drawable.i_subir, "Subir", new Runnable() { public void run() { recorrer(true); } }),
+            boton(R.drawable.i_bajar, "Bajar", new Runnable() { public void run() { recorrer(false); } })};
         for (View b : bs) abajo.addView(b, new LinearLayout.LayoutParams(0, Ui.dp(s, 48), 1));
         panel.addView(abajo, new LinearLayout.LayoutParams(Ui.dp(s, 196), -2));
 
@@ -77,11 +77,10 @@ final class Raton {
         wm.addView(panel, pp);
         wm.addView(flecha, pf);
     }
-    private TextView boton(String t, String descripcion, final Runnable r) {
-        TextView b = Ui.texto(s, t, 18, Color.WHITE);
-        b.setGravity(Gravity.CENTER);
+    private View boton(int icono, String descripcion, final Runnable r) {
+        View b = Ui.icono(s, icono, Color.WHITE);
         b.setContentDescription(descripcion);
-        Ui.pulsable(b, Color.TRANSPARENT, 18);
+        Ui.pulsable(b, Color.TRANSPARENT, 24);
         b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { s.h.post(r); } });
         return b;
     }
@@ -133,7 +132,9 @@ final class Raton {
         } };
         Zona() {
             super(s);
-            setBackground(Ui.fondo(s, 0xFF33373C, 16));
+            android.graphics.drawable.GradientDrawable g = Ui.fondo(s, 0xFF0E1012, 20);
+            g.setStroke(Ui.dp(s, 2), s.colorActual);
+            setBackground(g);
             setContentDescription("Panel táctil del ratón");
         }
         @Override public boolean onTouchEvent(MotionEvent e) {

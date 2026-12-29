@@ -27,6 +27,7 @@ public class NotaActivity extends Activity {
         listo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { finish(); } });
         l.addView(listo, new LinearLayout.LayoutParams(-1, -2));
         setContentView(l);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.InsetDrawable(Ui.panel(this, 28), Ui.dp(this, 14)));
         getWindow().setLayout(-1, -2);
         e.requestFocus();
     }

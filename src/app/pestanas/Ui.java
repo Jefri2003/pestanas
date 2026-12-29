@@ -19,6 +19,22 @@ final class Ui {
         g.setColor(color); g.setCornerRadius(dp(c, radio));
         return g;
     }
+    /** Superficie de los paneles flotantes: degradado suave y borde fino. */
+    static GradientDrawable panel(Context c, float radio) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xF82A2E35, 0xF815171A});
+        g.setCornerRadius(dp(c, radio));
+        g.setStroke(Math.max(1, dp(c, 1)), 0x2EFFFFFF);
+        return g;
+    }
+    /** Blanco o negro, lo que se lea mejor encima de ese color. */
+    static int encima(int color) { return Color.luminance(color) > .32f ? 0xFF101214 : Color.WHITE; }
+    static ImageView icono(Context c, int recurso, int color) {
+        ImageView v = new ImageView(c);
+        v.setImageResource(recurso);
+        v.setColorFilter(color);
+        v.setScaleType(ImageView.ScaleType.CENTER);
+        return v;
+    }
     static void pulsable(View v, int color, float radio) {
         Context c = v.getContext();
         v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), fondo(c, color, radio), fondo(c, Color.WHITE, radio)));

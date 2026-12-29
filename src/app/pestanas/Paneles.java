@@ -44,15 +44,36 @@ final class Paneles {
         wm.addView(f, PestanasService.ventana(sc.x, sc.y, 0));
         abierto = f;
         f.requestFocus();
+        contenido.setTranslationY(Ui.dp(s, 48)); contenido.setAlpha(0);
+        contenido.animate().translationY(0).alpha(1).setDuration(200)
+            .setInterpolator(new android.view.animation.DecelerateInterpolator());
     }
-    private LinearLayout hoja(String titulo) {
+    private LinearLayout hoja(String titulo, View... extra) {
         LinearLayout l = Ui.caja(s, true);
-        l.setBackground(Ui.fondo(s, Ui.TARJETA, 26));
-        l.setPadding(Ui.dp(s, 16), Ui.dp(s, 18), Ui.dp(s, 16), Ui.dp(s, 16));
-        TextView t = Ui.texto(s, titulo, 19, Color.WHITE);
-        t.setPadding(Ui.dp(s, 8), 0, 0, Ui.dp(s, 12));
-        l.addView(t);
+        l.setBackground(Ui.panel(s, 32));
+        l.setPadding(Ui.dp(s, 14), Ui.dp(s, 10), Ui.dp(s, 14), Ui.dp(s, 16));
+        View asa = new View(s);
+        asa.setBackground(Ui.fondo(s, 0x55FFFFFF, 2));
+        LinearLayout.LayoutParams pa = new LinearLayout.LayoutParams(Ui.dp(s, 36), Ui.dp(s, 4));
+        pa.gravity = Gravity.CENTER_HORIZONTAL;
+        l.addView(asa, pa);
+        LinearLayout f = Ui.caja(s, false);
+        f.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = Ui.texto(s, titulo, 20, Color.WHITE);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(Ui.dp(s, 8), 0, 0, 0);
+        f.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        for (View v : extra) f.addView(v, new LinearLayout.LayoutParams(Ui.dp(s, 44), Ui.dp(s, 44)));
+        l.addView(f, new LinearLayout.LayoutParams(-1, Ui.dp(s, 52)));
         return l;
+    }
+    /** Botón redondo solo con icono. */
+    View redondo(int icono, String descripcion, int fondo, View.OnClickListener al) {
+        ImageView v = Ui.icono(s, icono, Color.WHITE);
+        v.setContentDescription(descripcion);
+        Ui.pulsable(v, fondo, 40);
+        v.setOnClickListener(al);
+        return v;
     }
     private void mostrarHoja(View l) {
         Point sc = s.pantalla();
@@ -66,7 +87,7 @@ final class Paneles {
         b.setGravity(Gravity.CENTER);
         b.setMinHeight(Ui.dp(s, 50));
         b.setPadding(Ui.dp(s, 8), Ui.dp(s, 6), Ui.dp(s, 8), Ui.dp(s, 6));
-        Ui.pulsable(b, 0xFF33373C, 16);
+        Ui.pulsable(b, 0xFF3A3F47, 25);
         b.setOnClickListener(al);
         return b;
     }
@@ -98,12 +119,13 @@ final class Paneles {
             c.setPadding(Ui.dp(s, 4), Ui.dp(s, 10), Ui.dp(s, 4), Ui.dp(s, 10));
             ImageView im = new ImageView(s);
             im.setImageDrawable(ai.loadIcon(pm));
-            c.addView(im, new LinearLayout.LayoutParams(Ui.dp(s, 48), Ui.dp(s, 48)));
+            c.addView(im, new LinearLayout.LayoutParams(Ui.dp(s, 54), Ui.dp(s, 54)));
             TextView t = Ui.texto(s, ai.loadLabel(pm).toString(), 12, Color.WHITE);
             t.setMaxLines(1); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.setGravity(Gravity.CENTER);
+            t.setPadding(0, Ui.dp(s, 6), 0, 0);
             c.addView(t);
-            Ui.pulsable(c, Color.TRANSPARENT, 14);
+            Ui.pulsable(c, Color.TRANSPARENT, 20);
             c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { cerrar(); s.abrirApp(pk); } });
             GridLayout.LayoutParams p = new GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
@@ -135,17 +157,36 @@ final class Paneles {
     }
 
     // ---------- herramientas ----------
+    private static final Object[][] FICHAS = {
+        {"linterna", R.drawable.i_linterna, "Linterna"}, {"internet", R.drawable.i_wifi, "Wi-Fi y datos"},
+        {"bluetooth", R.drawable.i_bluetooth, "Bluetooth"}, {"girar", R.drawable.i_girar, "Giro"},
+        {"vibracion", R.drawable.i_vibrar, "Vibración"}, {"despierta", R.drawable.i_despierta, "No apagar"},
+        {"oscuro", R.drawable.i_luna, "Extra oscura"}, {"calido", R.drawable.i_libro, "Filtro cálido"},
+        {"captura", R.drawable.i_captura, "Captura"}, {"seleccion", R.drawable.i_recorte, "Recorte"},
+        {"camara", R.drawable.i_camara, "Cámara"}, {"nota", R.drawable.i_nota, "Nota"},
+        {"raton", R.drawable.i_raton, "Ratón"}, {"calculadora", R.drawable.i_calculadora, "Calculadora"},
+        {"colores", R.drawable.i_ojo, "Ocultar color"}, {"mover", R.drawable.i_mover, "Mover"},
+        {"ubicar", R.drawable.i_ubicar, "Ubicar"}, {"ajustes_rapidos", R.drawable.i_ajustes, "Ajustes"},
+        {"apagar", R.drawable.i_candado, "Bloquear"}, {"menu_apagado", R.drawable.i_apagado, "Apagado"}};
+    /** Las que se encienden y apagan sin cerrar el panel. */
+    private static final List<String> INTERRUPTORES = Arrays.asList("linterna", "girar", "vibracion", "despierta", "oscuro", "calido", "colores");
+    private final Map<String, LinearLayout> fichas = new HashMap<>();
+
     void herramientas() {
-        LinearLayout l = hoja("Herramientas rápidas");
+        final int color = s.colorActual;
+        LinearLayout l = hoja("Herramientas rápidas",
+            redondo(R.drawable.i_ajustes, "Configurar Pestañas", Color.TRANSPARENT, accion("configurar")));
         final AudioManager am = (AudioManager) s.getSystemService(Context.AUDIO_SERVICE);
-        barra(l, "Volumen multimedia", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), am.getStreamVolume(AudioManager.STREAM_MUSIC),
+        barra(l, "Volumen multimedia", R.drawable.i_volumen, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), am.getStreamVolume(AudioManager.STREAM_MUSIC),
             new Cambio() { public void a(int v) { am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0); } });
         final ContentResolver cr = s.getContentResolver();
         if (Settings.System.canWrite(s)) {
-            barra(l, "Brillo", 255, Math.min(255, Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128)), new Cambio() {
+            // Escala cuadrática, igual que el gesto: más precisión con poca luz.
+            int b = Math.min(255, Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128));
+            barra(l, "Brillo", R.drawable.i_brillo, 100, (int) Math.round(Math.sqrt(b / 255.0) * 100), new Cambio() {
                 public void a(int v) {
                     Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
-                    Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, Math.max(1, v));
+                    Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, Math.max(1, Math.round(v * v * 255 / 10000f)));
                 }
             });
         } else filaBotones(l, boton("Permitir cambiar el brillo", new View.OnClickListener() {
@@ -154,39 +195,75 @@ final class Paneles {
                 s.iniciar(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + s.getPackageName())));
             }
         }));
-        filaBotones(l, boton("Anterior", tecla(KeyEvent.KEYCODE_MEDIA_PREVIOUS)),
-            boton("Pausa", tecla(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)), boton("Siguiente", tecla(KeyEvent.KEYCODE_MEDIA_NEXT)));
-        filaBotones(l, boton("Linterna", accion("linterna")), boton("Captura", accion("captura")), boton("Recorte", accion("seleccion")));
-        filaBotones(l, boton("Bloquear", accion("apagar")), boton("Ajustes rápidos", accion("ajustes_rapidos")), boton("Apagado", accion("menu_apagado")));
-        filaBotones(l, boton(Config.invisible(s) ? "Mostrar colores" : "Ocultar colores", accion("colores")),
-            boton("Giro automático", accion("girar")), boton("Vibración o sonido", accion("vibracion")));
-        filaBotones(l, boton("Cámara", accion("camara")), boton("Wi-Fi y datos", accion("internet")),
-            boton("Pantalla encendida", accion("despierta")));
-        filaBotones(l, boton("Extra oscura", accion("oscuro")), boton("Filtro cálido", accion("calido")),
-            boton("Nota rápida", accion("nota")));
-        filaBotones(l, boton("Ratón virtual", accion("raton")), boton("Mover pestañas", accion("mover")),
-            boton("¿Dónde están?", accion("ubicar")));
+        LinearLayout m = Ui.caja(s, false);
+        m.setBackground(Ui.fondo(s, 0x14FFFFFF, 28));
+        m.setPadding(Ui.dp(s, 10), Ui.dp(s, 4), Ui.dp(s, 10), Ui.dp(s, 4));
+        View[] ms = {redondo(R.drawable.i_m_anterior, "Canción anterior", Color.TRANSPARENT, tecla(KeyEvent.KEYCODE_MEDIA_PREVIOUS)),
+            redondo(R.drawable.i_m_pausa, "Reproducir o pausar", Color.TRANSPARENT, tecla(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)),
+            redondo(R.drawable.i_m_siguiente, "Canción siguiente", Color.TRANSPARENT, tecla(KeyEvent.KEYCODE_MEDIA_NEXT))};
+        for (View v : ms) m.addView(v, new LinearLayout.LayoutParams(0, Ui.dp(s, 48), 1));
+        LinearLayout.LayoutParams pm = new LinearLayout.LayoutParams(-1, -2);
+        pm.setMargins(Ui.dp(s, 4), Ui.dp(s, 5), Ui.dp(s, 4), Ui.dp(s, 8));
+        l.addView(m, pm);
+
+        fichas.clear();
+        LinearLayout fila = null;
+        for (int k = 0; k < FICHAS.length; k++) {
+            if (k % 4 == 0) { fila = Ui.caja(s, false); l.addView(fila, new LinearLayout.LayoutParams(-1, -2)); }
+            fila.addView(ficha((String) FICHAS[k][0], (Integer) FICHAS[k][1], (String) FICHAS[k][2]), new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        repintar(color);
         final int maximo = s.pantalla().y - Ui.dp(s, 110);
         ScrollView sv = new ScrollView(s) { // en horizontal no cabe entero
             @Override protected void onMeasure(int w, int alto) {
                 super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(maximo, View.MeasureSpec.AT_MOST));
             }
         };
+        sv.setVerticalScrollBarEnabled(false);
         sv.addView(l);
         mostrarHoja(sv);
+    }
+    private LinearLayout ficha(final String accion, int icono, String nombre) {
+        LinearLayout f = Ui.caja(s, true);
+        f.setGravity(Gravity.CENTER_HORIZONTAL);
+        f.setPadding(0, Ui.dp(s, 5), 0, Ui.dp(s, 5));
+        ImageView im = Ui.icono(s, icono, Color.WHITE);
+        f.addView(im, new LinearLayout.LayoutParams(Ui.dp(s, 54), Ui.dp(s, 54)));
+        TextView t = Ui.texto(s, nombre, 12, 0xFFE3E6EA);
+        t.setGravity(Gravity.CENTER); t.setMaxLines(1); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setPadding(0, Ui.dp(s, 5), 0, 0);
+        f.addView(t, new LinearLayout.LayoutParams(-1, -2));
+        f.setTag(nombre);
+        f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            boolean sePuede = INTERRUPTORES.contains(accion) && !(accion.equals("girar") && !Settings.System.canWrite(s));
+            if (!sePuede) { cerrar(); s.ejecutar(accion); return; }
+            s.hacer(accion);
+            repintar(s.colorActual);
+            // La linterna avisa de su estado un poco después.
+            s.h.postDelayed(new Runnable() { public void run() { if (abierto != null) repintar(s.colorActual); } }, 250);
+        } });
+        fichas.put(accion, f);
+        return f;
+    }
+    private void repintar(int color) {
+        for (Map.Entry<String, LinearLayout> e : fichas.entrySet()) {
+            boolean on = s.encendido(e.getKey());
+            ImageView im = (ImageView) e.getValue().getChildAt(0);
+            Ui.pulsable(im, on ? color : 0xFF3A3F47, on ? 18 : 27); // encendida: cuadrada suave y de color
+            im.setClickable(false);
+            im.setColorFilter(on ? Ui.encima(color) : Color.WHITE);
+            e.getValue().setSelected(on);
+            e.getValue().setContentDescription(e.getValue().getTag() + (INTERRUPTORES.contains(e.getKey()) ? on ? ", activado" : ", desactivado" : ""));
+        }
     }
     private View.OnClickListener tecla(final int k) {
         return new View.OnClickListener() { public void onClick(View v) { s.musica(k); } };
     }
     private interface Cambio { void a(int v); }
-    private void barra(LinearLayout l, String titulo, int max, int valor, final Cambio c) {
-        TextView t = Ui.texto(s, titulo, 14, Ui.GRIS);
-        t.setPadding(Ui.dp(s, 8), Ui.dp(s, 4), 0, 0);
-        l.addView(t);
-        SeekBar b = new SeekBar(s);
+    private void barra(LinearLayout l, String titulo, int icono, int max, int valor, final Cambio c) {
+        SeekBar b = new Barra(s, icono, s.colorActual);
         b.setMax(max); b.setProgress(valor);
         b.setContentDescription(titulo);
-        b.setMinimumHeight(Ui.dp(s, 44));
         b.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar x, int v, boolean usuario) {
                 if (!usuario) return;
@@ -195,7 +272,9 @@ final class Paneles {
             public void onStartTrackingTouch(SeekBar x) {}
             public void onStopTrackingTouch(SeekBar x) {}
         });
-        l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, Ui.dp(s, 50));
+        p.setMargins(Ui.dp(s, 4), Ui.dp(s, 5), Ui.dp(s, 4), Ui.dp(s, 5));
+        l.addView(b, p);
     }
 
     // ---------- botones flotantes ----------
@@ -228,17 +307,15 @@ final class Paneles {
                 return true;
             }
         };
-        l.setBackground(Ui.fondo(s, 0xE01E2023, 28));
+        l.setBackground(Ui.panel(s, 30));
         l.setPadding(Ui.dp(s, 6), Ui.dp(s, 4), Ui.dp(s, 6), Ui.dp(s, 4));
-        String[][] bs = {{"◀", "Atrás", "atras"}, {"●", "Inicio", "inicio"}, {"■", "Recientes", "recientes"}, {"✕", "Cerrar botones", "flotante"}};
-        for (final String[] b : bs) {
-            TextView t = Ui.texto(s, b[0], 20, Color.WHITE);
-            t.setGravity(Gravity.CENTER);
-            t.setContentDescription(b[1]);
-            Ui.pulsable(t, Color.TRANSPARENT, 24);
+        Object[][] bs = {{R.drawable.i_atras, "Atrás", "atras"}, {R.drawable.i_inicio, "Inicio", "inicio"},
+            {R.drawable.i_recientes, "Recientes", "recientes"}, {R.drawable.i_cerrar, "Cerrar botones", "flotante"}};
+        for (final Object[] b : bs) {
+            View t = redondo((Integer) b[0], (String) b[1], Color.TRANSPARENT, null);
             t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 // Se difiere: cerrar la ventana dentro de su propio toque da problemas.
-                s.h.post(new Runnable() { public void run() { s.ejecutar(b[2]); } });
+                s.h.post(new Runnable() { public void run() { s.ejecutar((String) b[2]); } });
             } });
             l.addView(t, new LinearLayout.LayoutParams(Ui.dp(s, 52), Ui.dp(s, 48)));
         }
