@@ -40,7 +40,7 @@ Requires Android 9 or later. Some actions need a newer version.
 
 **Descripción corta**
 
-Gestos en los bordes para usar el teléfono con una mano. Sin root, sin anuncios y sin permiso de internet.
+Gestos en los bordes para usar el teléfono con una mano. Sin root ni anuncios.
 
 **Descripción**
 
