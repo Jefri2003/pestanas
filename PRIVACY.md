@@ -2,7 +2,7 @@
 
 **English** · [Español](PRIVACY.es.md)
 
-Pestañas doesn't collect or send any data. It has no internet permission, no ads and no analytics.
+EdgeFlick doesn't collect or send any data. It has no internet permission, no ads and no analytics.
 
 ## Permissions
 
@@ -19,6 +19,6 @@ Pestañas doesn't collect or send any data. It has no internet permission, no ad
 ## What is stored
 
 - Your settings and the quick note are stored on the phone. If Android backup is turned on, they may be included in it.
-- Crops are saved in Pictures/Pestañas.
+- Crops are saved in Pictures/EdgeFlick.
 - The app detects which app is open for exceptions, per-app gestures and the recent apps list. That list is kept only in memory and is cleared when the service stops.
 - The settings backup you export includes the phone numbers and web pages you assigned to gestures. It doesn't include the note.

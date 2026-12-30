@@ -2,7 +2,7 @@
 
 [English](PRIVACY.md) · **Español**
 
-Pestañas no recopila ni envía datos. No tiene permiso de internet, anuncios ni estadísticas.
+EdgeFlick no recopila ni envía datos. No tiene permiso de internet, anuncios ni estadísticas.
 
 ## Permisos
 
@@ -19,6 +19,6 @@ Pestañas no recopila ni envía datos. No tiene permiso de internet, anuncios ni
 ## Qué se guarda
 
 - Tus ajustes y la nota rápida se guardan en el teléfono. Si tienes activada la copia de seguridad de Android, pueden incluirse en ella.
-- Los recortes se guardan en Imágenes/Pestañas.
+- Los recortes se guardan en Imágenes/EdgeFlick.
 - La app detecta qué aplicación está abierta para las excepciones, los gestos por app y la lista de recientes. Esa lista queda solo en memoria y se borra al detener el servicio.
 - La copia de ajustes que exportas incluye los números y páginas web que asignaste a gestos. No incluye la nota.

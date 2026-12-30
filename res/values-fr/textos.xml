@@ -55,7 +55,7 @@
     <string name="a_desliz_volumen">Glisser pour régler le volume</string>
     <string name="a_desliz_brillo">Glisser pour régler la luminosité</string>
     <string name="a_pausar">Retirer les onglets 10 secondes</string>
-    <string name="a_configurar">Paramètres de Pestañas</string>
+    <string name="a_configurar">Paramètres de EdgeFlick</string>
     <string name="cat_nav">Navigation</string>
     <string name="cat_pantalla">Écran</string>
     <string name="cat_sonido">Son, musique et appels</string>
@@ -132,7 +132,7 @@
     <string name="guardar">Enregistrer</string>
     <string name="sin_pantalla">Ce téléphone n\'a pas cet écran de paramètres</string>
     <string name="paso1">1. Activer le service</string>
-    <string name="paso1_d">Touchez ici, ouvrez Applications téléchargées et activez Pestañas</string>
+    <string name="paso1_d">Touchez ici, ouvrez Applications téléchargées et activez EdgeFlick</string>
     <string name="restringido">« Paramètre restreint » s\'affiche ?</string>
     <string name="restringido_d">Touchez ici, ouvrez le menu ⋮ et choisissez Autoriser les paramètres restreints. Puis refaites l\'étape 1</string>
     <string name="activadas">Onglets activés</string>
@@ -173,7 +173,7 @@
     <string name="restaurar_m">Les réglages de ce téléphone seront remplacés.</string>
     <string name="restaurar">Restaurer</string>
     <string name="restaurado">Réglages restaurés</string>
-    <string name="no_copia">Ce fichier n\'est pas une sauvegarde de Pestañas</string>
+    <string name="no_copia">Ce fichier n\'est pas une sauvegarde de EdgeFlick</string>
     <string name="ninguna_elegida">Aucune sélectionnée</string>
     <string name="nota_h">Écrivez ici. Enregistrement automatique en quittant</string>
     <string name="listo">Terminé</string>
@@ -196,7 +196,7 @@
     <string name="compartir">Partager</string>
     <string name="marca_zona">Glissez le doigt pour marquer une zone</string>
     <string name="recorte_mal">Impossible d\'enregistrer le recadrage</string>
-    <string name="recorte_ok">Recadrage enregistré dans Pictures/Pestañas</string>
+    <string name="recorte_ok">Recadrage enregistré dans Pictures/EdgeFlick</string>
     <string name="compartir_recorte">Partager le recadrage</string>
     <string name="marca_h">Glissez pour marquer la zone</string>
     <string name="bloquea">Le téléphone bloque ce changement</string>
@@ -211,7 +211,7 @@
     <string name="abre_primero">Ouvrez d\'abord une app</string>
     <string name="modo_vib">Mode vibreur</string>
     <string name="modo_son">Mode sonnerie</string>
-    <string name="permite_mod">Autorisez Pestañas à modifier les paramètres</string>
+    <string name="permite_mod">Autorisez EdgeFlick à modifier les paramètres</string>
     <string name="giro_on">Rotation automatique activée</string>
     <string name="giro_off">Rotation automatique désactivée</string>
     <string name="apaga_sola">L\'écran s\'éteindra de nouveau tout seul</string>

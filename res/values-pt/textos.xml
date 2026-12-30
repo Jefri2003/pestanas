@@ -55,7 +55,7 @@
     <string name="a_desliz_volumen">Deslizar para ajustar o volume</string>
     <string name="a_desliz_brillo">Deslizar para ajustar o brilho</string>
     <string name="a_pausar">Remover as abas por 10 segundos</string>
-    <string name="a_configurar">Configurar o Pestañas</string>
+    <string name="a_configurar">Configurar o EdgeFlick</string>
     <string name="cat_nav">Navegação</string>
     <string name="cat_pantalla">Tela</string>
     <string name="cat_sonido">Som, música e chamadas</string>
@@ -132,7 +132,7 @@
     <string name="guardar">Salvar</string>
     <string name="sin_pantalla">Este telefone não tem essa tela de configurações</string>
     <string name="paso1">1. Ativar o serviço</string>
-    <string name="paso1_d">Toque aqui, abra Apps baixados e ative o Pestañas</string>
+    <string name="paso1_d">Toque aqui, abra Apps baixados e ative o EdgeFlick</string>
     <string name="restringido">Apareceu “Configuração restrita”?</string>
     <string name="restringido_d">Toque aqui, abra o menu ⋮ e escolha Permitir configurações restritas. Depois repita o passo 1</string>
     <string name="activadas">Abas ativadas</string>
@@ -173,7 +173,7 @@
     <string name="restaurar_m">As configurações deste telefone serão substituídas.</string>
     <string name="restaurar">Restaurar</string>
     <string name="restaurado">Configurações restauradas</string>
-    <string name="no_copia">Esse arquivo não é uma cópia do Pestañas</string>
+    <string name="no_copia">Esse arquivo não é uma cópia do EdgeFlick</string>
     <string name="ninguna_elegida">Nenhum escolhido</string>
     <string name="nota_h">Escreva aqui. Salva sozinha ao sair</string>
     <string name="listo">Pronto</string>
@@ -196,7 +196,7 @@
     <string name="compartir">Compartilhar</string>
     <string name="marca_zona">Arraste o dedo para marcar uma área</string>
     <string name="recorte_mal">Não foi possível salvar o recorte</string>
-    <string name="recorte_ok">Recorte salvo em Pictures/Pestañas</string>
+    <string name="recorte_ok">Recorte salvo em Pictures/EdgeFlick</string>
     <string name="compartir_recorte">Compartilhar recorte</string>
     <string name="marca_h">Arraste para marcar a área</string>
     <string name="bloquea">O telefone bloqueia esta mudança</string>
@@ -211,7 +211,7 @@
     <string name="abre_primero">Abra um app primeiro</string>
     <string name="modo_vib">Modo vibrar</string>
     <string name="modo_son">Modo som</string>
-    <string name="permite_mod">Permita que o Pestañas modifique as configurações</string>
+    <string name="permite_mod">Permita que o EdgeFlick modifique as configurações</string>
     <string name="giro_on">Rotação automática ativada</string>
     <string name="giro_off">Rotação automática desativada</string>
     <string name="apaga_sola">A tela volta a apagar sozinha</string>

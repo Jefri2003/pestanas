@@ -1,8 +1,8 @@
-# Pestañas
+# EdgeFlick
 
 [English](README.md) · **Español**
 
-Gestos desde los bordes de la pantalla para usar el teléfono con una sola mano. Para Android 9 o superior, sin root y sin anuncios.
+Gestos desde los bordes de la pantalla para usar el teléfono con una sola mano. Para Android 9 o superior, sin root y sin anuncios. Antes se llamaba Pestañas.
 
 <p>
 <img src="capturas/principal.png" width="190" alt="Pantalla principal">
@@ -28,7 +28,7 @@ Gestos desde los bordes de la pantalla para usar el teléfono con una sola mano.
 
 ## Instalar
 
-1. Descarga `Pestanas.apk` desde **Releases** y ábrelo en el teléfono.
+1. Descarga `EdgeFlick.apk` desde **Releases** y ábrelo en el teléfono.
 2. Abre la app, toca **Activar el servicio** y actívalo en Accesibilidad.
 3. Si aparece «Ajuste restringido», entra en la información de la app, abre el menú ⋮ y elige **Permitir ajustes restringidos**. Luego repite el paso 2.
 4. En Xiaomi, Redmi y POCO, activa el inicio automático, pon la batería sin restricciones y permite abrir ventanas en segundo plano.

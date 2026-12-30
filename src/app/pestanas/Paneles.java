@@ -363,7 +363,7 @@ final class Paneles {
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, "Recorte_" + System.currentTimeMillis() + ".png");
         v.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
-        v.put("relative_path", "Pictures/Pestañas");
+        v.put("relative_path", "Pictures/EdgeFlick");
         Uri u = null;
         try {
             u = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);

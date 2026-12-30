@@ -281,7 +281,7 @@ public class PruebaTest {
         if (v instanceof ViewGroup) for (int k = 0; k < ((ViewGroup) v).getChildCount(); k++) { View r = busca(((ViewGroup) v).getChildAt(k), texto); if (r != null) return r; }
         return null;
     }
-    View hojaAbierta() throws Exception { for (View v : ventanas()) if (busca(v, "Configurar Pesta") != null) return v; return null; }
+    View hojaAbierta() throws Exception { for (View v : ventanas()) if (busca(v, "Configurar Edge") != null) return v; return null; }
     @Test public void panelDeHerramientas() throws Exception {
         android.media.AudioManager am = (android.media.AudioManager) s.getSystemService(Context.AUDIO_SERVICE); am.setStreamVolume(3, 6, 0);
         desliza(3, 60, 60); View p = hojaAbierta(); assertNotNull(p); assertEquals(app.pestanas.Config.color(s, 3), s.colorActual);
@@ -320,8 +320,13 @@ public class PruebaTest {
         app.pestanas.Config.p(s).edit().putString("idioma", "en").commit(); espera(300);
         larga(((ViewGroup) Robolectric.buildActivity(MainActivity.class).setup().get().findViewById(android.R.id.content)).getChildAt(0), "en_principal");
         larga(((ViewGroup) Robolectric.buildActivity(ControladorActivity.class, new Intent().putExtra("i", 5)).setup().get().findViewById(android.R.id.content)).getChildAt(0), "en_gestos");
-        s.ejecutar("herramientas"); espera(500); View h = null; for (View v : ventanas()) if (busca(v, "Pestañas settings") != null) h = v;
+        s.ejecutar("herramientas"); espera(500); View h = null; for (View v : ventanas()) if (busca(v, "EdgeFlick settings") != null) h = v;
         assertNotNull(h); assertNotNull(busca(h, "Extra dim, off")); guarda(h, "en_herramientas");
+        for (String l : new String[]{"es", "en", "pt", "fr"}) { // la marca anterior ya no aparece
+            app.pestanas.Config.p(s).edit().putString("idioma", l).commit();
+            for (int k = 0; k < ids.size(); k++) if (!l.equals("es") || !nombres.get(k).matches("cat_pest|activadas")) assertFalse(l + nombres.get(k), T.s(s, ids.get(k)).contains("Pestañas"));
+        }
+        assertEquals("EdgeFlick", s.getString(R.string.app_name));
         app.pestanas.Config.p(s).edit().putString("idioma", "xx").commit(); assertEquals("Inicio", T.s(s, R.string.b_inicio)); // desconocido: el del teléfono
     }
     @Test @org.robolectric.annotation.Config(qualifiers = "de") public void idiomaDeRespaldo() { assertEquals("Home", T.s(s, R.string.b_inicio)); }

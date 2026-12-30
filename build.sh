@@ -15,5 +15,5 @@ zipalign -f 4 build/base.apk build/alineado.apk
 # Consérvalos: sin ellos no se pueden instalar actualizaciones encima.
 [ -f clave.txt ] || (umask 077; head -c 24 /dev/urandom | base64 | tr -d '\n' > clave.txt)
 [ -f clave.jks ] || keytool -genkeypair -keystore clave.jks -storepass:file clave.txt -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname CN=Pestanas
-apksigner sign --v2-signing-enabled true --ks clave.jks --ks-pass file:clave.txt --min-sdk-version 28 --out Pestanas.apk build/alineado.apk
-apksigner verify --verbose --min-sdk-version 28 Pestanas.apk | head -5
+apksigner sign --v2-signing-enabled true --ks clave.jks --ks-pass file:clave.txt --min-sdk-version 28 --out EdgeFlick.apk build/alineado.apk
+apksigner verify --verbose --min-sdk-version 28 EdgeFlick.apk | head -5

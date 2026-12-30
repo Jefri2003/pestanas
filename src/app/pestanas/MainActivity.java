@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     }
 
     private void pintar() {
-        LinearLayout pag = Ui.pagina(this, "Pestañas");
+        LinearLayout pag = Ui.pagina(this, tx(R.string.app_name));
         Intent ficha = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
         LinearLayout t = Ui.tarjeta(pag);
         if (!servicioActivo()) {
@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
     }
     private void pedir(String accion, int codigo) {
         Intent i = new Intent(accion).addCategory(Intent.CATEGORY_OPENABLE);
-        if (codigo == 1) i.setType("application/json").putExtra(Intent.EXTRA_TITLE, "pestanas-ajustes.json");
+        if (codigo == 1) i.setType("application/json").putExtra(Intent.EXTRA_TITLE, "edgeflick-ajustes.json");
         else i.setType("*/*"); // al enviarlo por mensajería puede cambiar de tipo
         try { startActivityForResult(i, codigo); }
         catch (ActivityNotFoundException e) { aviso(tx(R.string.sin_archivos)); }

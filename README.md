@@ -1,8 +1,8 @@
-# Pestañas
+# EdgeFlick
 
 **English** · [Español](README.es.md)
 
-Edge gestures that let you use your phone with one hand. For Android 9 or later, with no root and no ads. *Pestañas* is Spanish for "tabs".
+Edge gestures that let you use your phone with one hand. For Android 9 or later, with no root and no ads. Formerly called Pestañas.
 
 <p>
 <img src="capturas/en/principal.png" width="190" alt="Main screen">
@@ -28,7 +28,7 @@ Edge gestures that let you use your phone with one hand. For Android 9 or later,
 
 ## Install
 
-1. Download `Pestanas.apk` from **Releases** and open it on your phone.
+1. Download `EdgeFlick.apk` from **Releases** and open it on your phone.
 2. Open the app, tap **Turn on the service** and turn it on in Accessibility.
 3. If you see "Restricted setting", open the app's info page, tap the ⋮ menu and choose **Allow restricted settings**. Then repeat step 2.
 4. On Xiaomi, Redmi and POCO phones, turn on autostart, set battery to no restrictions and allow opening windows in the background.

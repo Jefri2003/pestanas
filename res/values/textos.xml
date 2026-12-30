@@ -55,7 +55,7 @@
     <string name="a_desliz_volumen">Slide to adjust volume</string>
     <string name="a_desliz_brillo">Slide to adjust brightness</string>
     <string name="a_pausar">Remove tabs for 10 seconds</string>
-    <string name="a_configurar">Pestañas settings</string>
+    <string name="a_configurar">EdgeFlick settings</string>
     <string name="cat_nav">Navigation</string>
     <string name="cat_pantalla">Screen</string>
     <string name="cat_sonido">Sound, music and calls</string>
@@ -132,7 +132,7 @@
     <string name="guardar">Save</string>
     <string name="sin_pantalla">This phone doesn\'t have that settings screen</string>
     <string name="paso1">1. Turn on the service</string>
-    <string name="paso1_d">Tap here, open Downloaded apps and turn on Pestañas</string>
+    <string name="paso1_d">Tap here, open Downloaded apps and turn on EdgeFlick</string>
     <string name="restringido">Seeing “Restricted setting”?</string>
     <string name="restringido_d">Tap here, open the ⋮ menu and choose Allow restricted settings. Then repeat step 1</string>
     <string name="activadas">Tabs on</string>
@@ -173,7 +173,7 @@
     <string name="restaurar_m">The settings on this phone will be replaced.</string>
     <string name="restaurar">Restore</string>
     <string name="restaurado">Settings restored</string>
-    <string name="no_copia">That file isn\'t a Pestañas backup</string>
+    <string name="no_copia">That file isn\'t a EdgeFlick backup</string>
     <string name="ninguna_elegida">None selected</string>
     <string name="nota_h">Write here. It saves itself when you leave</string>
     <string name="listo">Done</string>
@@ -196,7 +196,7 @@
     <string name="compartir">Share</string>
     <string name="marca_zona">Drag your finger to mark an area</string>
     <string name="recorte_mal">Couldn\'t save the crop</string>
-    <string name="recorte_ok">Crop saved to Pictures/Pestañas</string>
+    <string name="recorte_ok">Crop saved to Pictures/EdgeFlick</string>
     <string name="compartir_recorte">Share crop</string>
     <string name="marca_h">Drag to mark the area</string>
     <string name="bloquea">The phone is blocking this change</string>
@@ -211,7 +211,7 @@
     <string name="abre_primero">Open an app first</string>
     <string name="modo_vib">Vibrate mode</string>
     <string name="modo_son">Sound mode</string>
-    <string name="permite_mod">Allow Pestañas to modify settings</string>
+    <string name="permite_mod">Allow EdgeFlick to modify settings</string>
     <string name="giro_on">Auto-rotate on</string>
     <string name="giro_off">Auto-rotate off</string>
     <string name="apaga_sola">The screen will turn off by itself again</string>
